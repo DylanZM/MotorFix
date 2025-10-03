@@ -12,7 +12,9 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('problems', function (Blueprint $table) {
-            $table->id();
+            $table->id(); // IdProblema INT AUTO_INCREMENT PRIMARY KEY
+            $table->foreignId('service_id')->constrained('services')->onDelete('cascade'); // IdServicio with foreign key to services
+            $table->text('description'); // Descripcion TEXT NOT NULL
             $table->timestamps();
         });
     }
