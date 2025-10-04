@@ -9,10 +9,22 @@ use App\Models\User;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Auth;
 
+/**
+ * ServiceController
+ * 
+ * Manages service requests in the automotive repair system.
+ * Handles the relationship between clients, their vehicles, and service requests.
+ * Tracks service status from 'Pendiente' (Pending) through 'En proceso' (In Progress) to 'Resuelto' (Resolved).
+ */
 class ServiceController extends Controller
 {
     /**
-     * Obtener todos los servicios
+     * Display a listing of all services with statistics
+     * 
+     * Returns all service records with associated car and user information,
+     * plus counts for each status category.
+     * 
+     * @return \Illuminate\Http\JsonResponse Services list with status statistics
      */
     public function index(){
         $services = Service::with(['car', 'user'])->orderBy('request_date', 'desc')->get();
@@ -27,26 +39,33 @@ class ServiceController extends Controller
     }
 
     /**
-     * Crear un nuevo servicio
+     * Create a new service request
+     * 
+     * Creates a service request linking a client and their vehicle.
+     * Validates that the specified vehicle belongs to the specified client.
+     * 
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\JsonResponse Created service data or validation errors
      */
     public function store(Request $request){
         $data = $request->json()->all() ?: $request->all();
         
-        // Si no especifica fecha, usar la actual
+        // Set default request date to current timestamp if not provided
         if (!isset($data['request_date'])) {
             $data['request_date'] = now();
         }
 
-        // Si no especifica estado, usar 'Pendiente'
+        // Set default status to 'Pendiente' (Pending) if not provided
         if (!isset($data['status'])) {
             $data['status'] = 'Pendiente';
         }
 
+        // Validate input data
         $validator = Validator::make($data, [
-            'car_id' => 'required|exists:cars,id',
-            'user_id' => 'required|exists:users,id',
-            'request_date' => 'sometimes|date',
-            'status' => 'sometimes|in:Pendiente,En proceso,Resuelto',
+            'car_id' => 'required|exists:cars,id',          // Must be valid vehicle ID
+            'user_id' => 'required|exists:users,id',        // Must be valid user ID
+            'request_date' => 'sometimes|date',             // Optional custom request date
+            'status' => 'sometimes|in:Pendiente,En proceso,Resuelto', // Valid status values
         ]);
 
         if ($validator->fails()) {
@@ -57,7 +76,8 @@ class ServiceController extends Controller
            ], 400);
         }
 
-        // Verificar que el vehículo pertenezca al cliente
+        // Verify that the vehicle belongs to the specified client
+        // This prevents creating service requests for vehicles not owned by the client
         $car = Cars::find($data['car_id']);
         if ($car->user_id != $data['user_id']) {
             return response()->json([
@@ -66,6 +86,7 @@ class ServiceController extends Controller
             ], 400);
         }
         
+        // Create the service request
         $service = Service::create($data);
 
         return response()->json([
@@ -75,7 +96,10 @@ class ServiceController extends Controller
     }
 
     /**
-     * Mostrar un servicio específico
+     * Display the specified service
+     * 
+     * @param  int  $id Service ID to retrieve
+     * @return \Illuminate\Http\JsonResponse Service data with car and user info or 404
      */
     public function show($id){
         $service = Service::with(['car', 'user'])->find($id);
@@ -91,7 +115,14 @@ class ServiceController extends Controller
     }
 
     /**
-     * Actualizar un servicio
+     * Update the specified service
+     * 
+     * Updates service information with validation.
+     * If both car_id and user_id are being changed, validates vehicle ownership.
+     * 
+     * @param  \Illuminate\Http\Request  $request
+     * @param  int  $id Service ID to update
+     * @return \Illuminate\Http\JsonResponse Updated service data or error
      */
     public function update(Request $request, $id){
         $service = Service::find($id);
@@ -105,6 +136,7 @@ class ServiceController extends Controller
 
         $data = $request->json()->all() ?: $request->all();
 
+        // Validate input data (all fields optional with 'sometimes')
         $validator = Validator::make($data, [
             'car_id' => 'sometimes|exists:cars,id',
             'user_id' => 'sometimes|exists:users,id',
@@ -120,7 +152,7 @@ class ServiceController extends Controller
            ], 400);
         }
 
-        // Si se cambia el vehículo, verificar que pertenezca al cliente
+        // If both vehicle and client are being changed, verify vehicle ownership
         if (isset($data['car_id']) && isset($data['user_id'])) {
             $car = Cars::find($data['car_id']);
             if ($car->user_id != $data['user_id']) {
@@ -131,6 +163,7 @@ class ServiceController extends Controller
             }
         }
 
+        // Update the service record
         $service->update($data);
 
         return response()->json([
@@ -140,7 +173,10 @@ class ServiceController extends Controller
     }
 
     /**
-     * Eliminar un servicio
+     * Remove the specified service from storage
+     * 
+     * @param  int  $id Service ID to delete
+     * @return \Illuminate\Http\JsonResponse Success message or error
      */
     public function destroy($id){
         $service = Service::find($id);
@@ -160,11 +196,17 @@ class ServiceController extends Controller
     }
 
     /**
-     * Obtener servicios por estado
+     * Get services filtered by status
+     * 
+     * Useful for dashboards to show pending services, services in progress, etc.
+     * 
+     * @param  string  $status Status to filter by (Pendiente, En proceso, Resuelto)
+     * @return \Illuminate\Http\JsonResponse Services with specified status
      */
     public function getByStatus($status){
         $validStatuses = ['Pendiente', 'En proceso', 'Resuelto'];
         
+        // Validate status parameter
         if (!in_array($status, $validStatuses)) {
             return response()->json([
                 'message' => 'Invalid status. Valid statuses are: ' . implode(', ', $validStatuses),
@@ -172,6 +214,7 @@ class ServiceController extends Controller
             ], 400);
         }
 
+        // Get services with specified status, most recent first
         $services = Service::with(['car', 'user'])
                           ->where('status', $status)
                           ->orderBy('request_date', 'desc')
@@ -185,7 +228,12 @@ class ServiceController extends Controller
     }
 
     /**
-     * Obtener servicios de un cliente específico
+     * Get all services for a specific client
+     * 
+     * Returns all service requests made by a particular client across all their vehicles.
+     * 
+     * @param  int  $clientId User ID of the client
+     * @return \Illuminate\Http\JsonResponse Client's services
      */
     public function getByClient($clientId){
         $client = User::find($clientId);
@@ -196,6 +244,7 @@ class ServiceController extends Controller
             ], 404);
         }
 
+        // Get all services for this client, most recent first
         $services = Service::with(['car', 'user'])
                           ->where('user_id', $clientId)
                           ->orderBy('request_date', 'desc')
@@ -209,7 +258,13 @@ class ServiceController extends Controller
     }
 
     /**
-     * Obtener servicios de un vehículo específico
+     * Get all services for a specific vehicle
+     * 
+     * Returns the service history for a particular vehicle.
+     * Useful for tracking maintenance and repair history.
+     * 
+     * @param  int  $carId Vehicle ID
+     * @return \Illuminate\Http\JsonResponse Vehicle's service history
      */
     public function getByCar($carId){
         $car = Cars::with('user')->find($carId);
@@ -220,6 +275,7 @@ class ServiceController extends Controller
             ], 404);
         }
 
+        // Get all services for this vehicle, most recent first
         $services = Service::with(['car', 'user'])
                           ->where('car_id', $carId)
                           ->orderBy('request_date', 'desc')
@@ -233,7 +289,14 @@ class ServiceController extends Controller
     }
 
     /**
-     * Cambiar estado de un servicio
+     * Update only the status of a service
+     * 
+     * Specialized endpoint for updating service status (e.g., from Pendiente to En proceso).
+     * Commonly used by mechanics to update progress without modifying other service data.
+     * 
+     * @param  \Illuminate\Http\Request  $request
+     * @param  int  $id Service ID to update
+     * @return \Illuminate\Http\JsonResponse Updated service with new status
      */
     public function updateStatus(Request $request, $id){
         $service = Service::find($id);
@@ -247,6 +310,7 @@ class ServiceController extends Controller
 
         $data = $request->json()->all() ?: $request->all();
 
+        // Validate status value
         $validator = Validator::make($data, [
             'status' => 'required|in:Pendiente,En proceso,Resuelto',
         ]);
@@ -259,6 +323,7 @@ class ServiceController extends Controller
            ], 400);
         }
 
+        // Update only the status field
         $service->update(['status' => $data['status']]);
 
         return response()->json([

@@ -109,4 +109,16 @@ class Service extends Model
     {
         return $this->hasMany(Problems::class, 'service_id');
     }
+
+
+    public function diagnostics()
+    {
+        return $this->hasMany(Diagnostics::class);
+    }
+
+    // Obtener el último diagnóstico
+    public function latestDiagnostic()
+    {
+        return $this->hasOne(Diagnostics::class)->latest('diagnosis_date');
+    }
 }

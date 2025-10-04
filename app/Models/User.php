@@ -97,4 +97,14 @@ class User extends Authenticatable
     {
         return $this->hasMany(Service::class);
     }
+
+
+     public function diagnostics()
+    {
+        return $this->hasMany(Diagnostics::class, 'mechanic_id');
+    }
+
+
+
+
 }
