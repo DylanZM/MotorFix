@@ -22,4 +22,59 @@ class Cars extends Model
         'observations'  // Observaciones opcionales
     ];
 
+    // Relación con el usuario (propietario)
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    // Alias para mayor claridad
+    public function client()
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
+    // Relación con servicios (cuando los implementes)
+    public function services()
+    {
+        //return $this->hasMany(service::class, 'car_id'); //descomentar esto
+    }
+
+    // Scopes para filtrar
+    public function scopeByBrand($query, $brand)
+    {
+        return $query->where('brand', $brand);
+    }
+
+    public function scopeByYear($query, $year)
+    {
+        return $query->where('year', $year);
+    }
+
+    public function scopeByClient($query, $clientId)
+    {
+        return $query->where('user_id', $clientId);
+    }
+
+    // Accessors para mostrar información combinada
+    public function getFullNameAttribute()
+    {
+        return $this->brand . ' ' . $this->model . ' (' . $this->year . ')';
+    }
+
+    public function getDisplayNameAttribute()
+    {
+        return $this->brand . ' ' . $this->model . ' - ' . $this->license_plate;
+    }
+
+    // Métodos útiles
+    public function getPendingServicesCount()
+    {
+        // return $this->services()->where('status', 'Pendiente')->count();
+    }
+
+    public function getServiceHistory()
+    {
+        // return $this->services()->orderBy('request_date', 'desc')->get();
+    }
 }

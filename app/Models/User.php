@@ -60,4 +60,36 @@ class User extends Authenticatable
             ->map(fn ($word) => Str::substr($word, 0, 1))
             ->implode('');
     }
+
+    /**
+     * Relación con vehículos (si el usuario es cliente)
+     */
+    public function cars()
+    {
+        return $this->hasMany(Cars::class);
+    }
+
+    /**
+     * Verificar si el usuario es admin
+     */
+    public function isAdmin()
+    {
+        return $this->role === 'admin';
+    }
+
+    /**
+     * Verificar si el usuario es mecánico
+     */
+    public function isMechanic()
+    {
+        return $this->role === 'mechanic';
+    }
+
+    /**
+     * Verificar si el usuario es cliente
+     */
+    public function isClient()
+    {
+        return $this->role === 'user';
+    }
 }

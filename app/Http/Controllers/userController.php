@@ -20,23 +20,29 @@ class userController extends Controller
     }
 
     public function store(Request $request){
+        // Obtener datos del request (maneja JSON correctamente)
+        $data = $request->json()->all() ?: $request->all();
         
+        // Si no especifica rol, por defecto será 'user' (cliente)
+        if (!isset($data['role'])) {
+            $data['role'] = 'user';
+        }
 
-        
-        // Verificar si ya existe al menos un admin
-        $adminExists = User::where('role', 'admin')->exists();
-        
-        // Si ya existe un admin, verificar que el usuario actual sea admin
-        if ($adminExists) {
+        // LÓGICA DE PERMISOS MEJORADA:
+        // - Cualquiera puede crear usuarios con rol 'user' (clientes se registran solos)
+        // - Solo admins pueden crear usuarios con rol 'admin' o 'mechanic'
+        if (in_array($data['role'], ['admin', 'mechanic'])) {
+            // Para crear admins o mecánicos, necesitas ser admin autenticado
             if (!Auth::check() || Auth::user()->role !== 'admin') {
                 return response()->json([
-                    'message' => 'Unauthorized. Only admins can create users.',
+                    'message' => 'Unauthorized. Only admins can create admin or mechanic users.',
                     'status' => 403
                 ], 403);
             }
         }
+        // Para rol 'user' (cliente): NO requiere autenticación (registro público)
 
-        $validator = Validator::make($request->all(), [
+        $validator = Validator::make($data, [
             'name' => 'required|string|max:255',
             'email' => 'required|string|email|max:255|unique:users',
             'password' => 'required|string|min:8',
@@ -44,31 +50,41 @@ class userController extends Controller
         ]);
 
         if ($validator->fails()) {
-           $data = [
+           $dataResponse = [
                 'message' => 'Validation failed',
                 'status' => 400,
                 'errors' => $validator->errors()
            ];
-              return response()->json($data, 400);
+              return response()->json($dataResponse, 400);
         }
         
         $user = User::create([
-            'name' => $request->name,
-            'email' => $request->email,
-            'password' => bcrypt($request->password),
-            'role' => $request->role,
+            'name' => $data['name'],
+            'email' => $data['email'],
+            'password' => bcrypt($data['password']),
+            'role' => $data['role'],
         ]);
 
         if(!$user) {
             return response()->json(['message' => 'User creation failed'], 500);
         }
 
-        $message = $adminExists ? 'User created successfully' : 'First admin created successfully';
+        // Mensajes personalizados según el rol creado
+        $messages = [
+            'admin' => 'Admin user created successfully',
+            'mechanic' => 'Mechanic user created successfully',
+            'user' => 'Client registered successfully'
+        ];
         
         return response()->json([
-            'message' => $message,
-            'user' => $user,
-            'is_first_admin' => !$adminExists
+            'message' => $messages[$data['role']],
+            'user' => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+                'role' => $user->role
+            ],
+            'created_by' => Auth::check() ? 'admin' : 'self_registration'
         ], 201);
     }
 
@@ -133,9 +149,6 @@ class userController extends Controller
         ], 200);
     }
 
-
-
-    
     /**
      * Mostrar un usuario específico
      */
@@ -157,10 +170,13 @@ class userController extends Controller
      */
     public function update(Request $request, $id){
         
-        // Verificar que el usuario autenticado sea admin
-        if (!Auth::check() || Auth::user()->role !== 'admin') {
+        // Permitir que admin se edite a sí mismo O que admin edite a otros
+        $isAdmin = Auth::check() && Auth::user()->role === 'admin';
+        $isOwnProfile = Auth::check() && Auth::id() == $id;
+        
+        if (!$isAdmin && !$isOwnProfile) {
             return response()->json([
-                'message' => 'Unauthorized. Only admins can update users.',
+                'message' => 'Unauthorized. Only admins can update users or you can update your own profile.',
                 'status' => 403
             ], 403);
         }
@@ -200,8 +216,15 @@ class userController extends Controller
             $updateData['email'] = $request->email;
         }
         
+        // Solo admin puede cambiar roles, excepto su propio rol
         if($request->has('role')) {
-            $updateData['role'] = $request->role;
+            if ($isAdmin && !$isOwnProfile) {
+                $updateData['role'] = $request->role;
+            } elseif ($isOwnProfile && !$isAdmin) {
+                // Usuario normal no puede cambiar su rol
+                // Ignorar el campo role
+            }
+            // Si admin quiere cambiar su propio rol, permitirlo (pero con cuidado)
         }
         
         if($request->has('password')) {
@@ -282,7 +305,4 @@ class userController extends Controller
             'users' => $users
         ], 200);
     }
-
-
 }
-
