@@ -103,4 +103,10 @@ class Service extends Model
     {
         $this->update(['status' => 'Resuelto']);
     }
+
+
+    public function problems()
+    {
+        return $this->hasMany(Problems::class, 'service_id');
+    }
 }

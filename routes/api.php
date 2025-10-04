@@ -6,6 +6,7 @@ use App\Http\Controllers\CarsController;
 use App\Http\Controllers\userController;
 use App\Http\Controllers\carcontroller;
 use App\Http\Controllers\serviceController;
+use App\Http\Controllers\problemsController;
 
 // CRUD completo de usuarios
 Route::get('/user', [userController::class, 'index']);
@@ -43,6 +44,18 @@ Route::get('/services/client/{clientId}', [serviceController::class, 'getByClien
 Route::get('/services/car/{carId}', [serviceController::class, 'getByCar']);
 Route::patch('/service/{id}/status', [serviceController::class, 'updateStatus']);
 
+// CRUD completo de problemas
+Route::get('/problem', [problemsController::class, 'index']);
+Route::get('/problem/{id}', [problemsController::class, 'show']);
+Route::post('/problem', [problemsController::class, 'store']);
+Route::put('/problem/{id}', [problemsController::class, 'update']);
+Route::delete('/problem/{id}', [problemsController::class, 'destroy']);
+
+// Rutas especiales para problemas
+Route::get('/problems/service/{serviceId}', [problemsController::class, 'getByService']);
+Route::get('/problems/client/{clientId}', [problemsController::class, 'getByClient']);
+Route::get('/problems/car/{carId}', [problemsController::class, 'getByCar']);
+
 // Información de la API
 Route::get('/info', function () {
     return response()->json([
@@ -53,6 +66,7 @@ Route::get('/info', function () {
             'users' => '/api/user',
             'cars' => '/api/car',
             'services' => '/api/service',
+            'problems' => '/api/problem',
             'admin' => '/api/admin/*'
         ]
     ]);
