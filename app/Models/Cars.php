@@ -37,7 +37,7 @@ class Cars extends Model
     // Relación con servicios (cuando los implementes)
     public function services()
     {
-        //return $this->hasMany(service::class, 'car_id'); //descomentar esto
+        return $this->hasMany(Service::class, 'car_id');
     }
 
     // Scopes para filtrar

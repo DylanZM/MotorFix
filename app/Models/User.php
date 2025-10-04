@@ -92,4 +92,9 @@ class User extends Authenticatable
     {
         return $this->role === 'user';
     }
+
+    public function services()
+    {
+        return $this->hasMany(Service::class);
+    }
 }
