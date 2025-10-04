@@ -168,4 +168,69 @@ class carcontroller extends Controller
             'message' => 'Vehicle deleted successfully'
         ], 200);
     }
+
+
+
+
+
+
+
+
+
+    public function getCarsByClient($clientId){
+        $client = User::find($clientId);
+        if (!$client) {
+            return response()->json([
+                'message' => 'Client not found',
+                'status' => 404
+            ], 404);
+        }
+
+        $cars = Cars::with('user')->where('user_id', $clientId)->get();
+
+        return response()->json([
+            'client' => [
+                'id' => $client->id,
+                'name' => $client->name,
+                'email' => $client->email,
+                'role' => $client->role
+            ],
+            'cars' => $cars,
+            'total' => $cars->count()
+        ], 200);
+    }
+
+
+      public function getMyCars(){
+        // Para testing, devolver todos los vehículos
+        // En producción, esto debería ser solo los del usuario autenticado
+        $cars = Cars::with('user')->get();
+
+        return response()->json([
+            'message' => 'All vehicles (testing mode - normally would show only user vehicles)',
+            'cars' => $cars,
+            'total' => $cars->count()
+        ], 200);
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 }
