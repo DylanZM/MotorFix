@@ -5,6 +5,7 @@ use App\Livewire\Users\Create;
 use Illuminate\Support\Facades\Route;
 use Laravel\Fortify\Features;
 use Livewire\Volt\Volt;
+use App\Livewire\Services\Index as ServicesIndex;
 
 Route::get('/', function () {
     return view('welcome');
@@ -13,8 +14,15 @@ Route::get('/', function () {
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/users', Index::class)->name('users.index');
     Route::get('/users/create', Create::class)->name('users.create');
+    Route::get('/users/{user}/edit', \App\Livewire\Users\Edit::class)->name('users.edit');
 
 });
+
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('/services', ServicesIndex::class)->name('services.index');
+});
+
+
 
 
 

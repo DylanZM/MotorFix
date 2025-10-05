@@ -14,6 +14,10 @@ class Index extends Component
     public $search = '';
     public $roleFilter = '';
 
+    // Para eliminar
+    public $showDeleteModal = false;
+    public $userToDelete = null;
+
     protected $queryString = ['search', 'roleFilter'];
 
     public function updatingSearch()
@@ -24,6 +28,38 @@ class Index extends Component
     public function updatingRoleFilter()
     {
         $this->resetPage();
+    }
+
+    // Método para editar
+    public function editUser($userId)
+    {
+        return redirect()->route('users.edit', $userId);
+    }
+
+    // Métodos para eliminar
+    public function confirmDelete($userId)
+    {
+        $this->userToDelete = User::find($userId);
+        $this->showDeleteModal = true;
+    }
+
+public function deleteUser($userId)
+{
+    $user = User::find($userId);
+    if ($user) {
+        if ($user->id === auth()->id()) {
+            session()->flash('error', 'No puedes eliminar tu propio usuario.');
+            return;
+        }
+        $user->delete();
+        session()->flash('success', 'Usuario eliminado correctamente.');
+    }
+}
+
+    public function closeDeleteModal()
+    {
+        $this->showDeleteModal = false;
+        $this->userToDelete = null;
     }
 
     public function render()
