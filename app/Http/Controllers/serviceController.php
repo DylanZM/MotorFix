@@ -38,6 +38,20 @@ class ServiceController extends Controller
         ], 200);
     }
 
+
+    public function create()
+{
+    // Obtén los vehículos del usuario autenticado
+    $cars = \App\Models\Cars::where('user_id', Auth::id())->get();
+
+    // Retorna la vista con los vehículos
+    return view('user.services.request', compact('cars'));
+}
+
+
+
+
+
     /**
      * Create a new service request
      * 
@@ -49,7 +63,8 @@ class ServiceController extends Controller
      */
     public function store(Request $request){
         $data = $request->json()->all() ?: $request->all();
-        
+        $data['user_id'] = Auth::id(); // <-- Agrega esto
+
         // Set default request date to current timestamp if not provided
         if (!isset($data['request_date'])) {
             $data['request_date'] = now();

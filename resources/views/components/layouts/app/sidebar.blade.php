@@ -47,15 +47,14 @@
         @endif
 
         {{-- Opciones solo para usuario --}}
-        @if(auth()->user()->role === 'user')
-            <flux:navlist.item icon="truck" :href="route('user.dashboard')" :current="request()->routeIs('user.dashboard')" wire:navigate>
-                Mis vehículos
-            </flux:navlist.item>
-            <flux:navlist.item icon="cog-6-tooth" :href="route('services.index')" :current="request()->routeIs('services.index')" wire:navigate>
-                Mis solicitudes
-            </flux:navlist.item>
-            {{-- Más opciones para usuario si lo necesitas --}}
-        @endif
+       @if(auth()->user()->role === 'user')
+    <flux:navlist.item icon="truck" :href="route('user.vehicles')" :current="request()->routeIs('user.vehicles')" wire:navigate>
+        Mis vehículos
+    </flux:navlist.item>
+    <flux:navlist.item icon="cog-6-tooth" :href="route('user.services.request')" :current="request()->routeIs('user.services.request')" wire:navigate>
+        Solicitar servicio
+    </flux:navlist.item>
+@endif
     </flux:navlist.group>
 </flux:navlist>
 
