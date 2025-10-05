@@ -49,7 +49,16 @@ new #[Layout('components.layouts.auth')] class extends Component {
         RateLimiter::clear($this->throttleKey());
         Session::regenerate();
 
-        $this->redirectIntended(default: route('dashboard', absolute: false), navigate: true);
+if ($user->role === 'admin') {
+    $this->redirectIntended(route('dashboard'), navigate: true);
+} elseif ($user->role === 'mechanic') {
+    $this->redirectIntended(route('mechanic.dashboard'), navigate: true);
+} else {
+    $this->redirectIntended(route('user.dashboard'), navigate: true);
+}
+
+        
+        // $this->redirectIntended(default: route('dashboard', absolute: false), navigate: true);
     }
 
     /**

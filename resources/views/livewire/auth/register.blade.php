@@ -34,7 +34,13 @@ new #[Layout('components.layouts.auth')] class extends Component {
 
         Session::regenerate();
 
-        $this->redirectIntended(route('dashboard', absolute: false), navigate: true);
+       if ($user->role === 'admin') {
+    $this->redirectIntended(route('dashboard'), navigate: true);
+} elseif ($user->role === 'mechanic') {
+    $this->redirectIntended(route('mechanic.dashboard'), navigate: true);
+} else {
+    $this->redirectIntended(route('user.dashboard'), navigate: true);
+}
     }
 }; ?>
 

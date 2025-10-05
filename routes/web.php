@@ -6,6 +6,13 @@ use Illuminate\Support\Facades\Route;
 use Laravel\Fortify\Features;
 use Livewire\Volt\Volt;
 use App\Livewire\Services\Index as ServicesIndex;
+use App\Livewire\Services\Create as ServicesCreate;
+use App\Livewire\Services\Edit as ServicesEdit;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\carcontroller;
+use App\Http\Controllers\serviceController;
+use App\Http\Controllers\problemsController;
+
 
 Route::get('/', function () {
     return view('welcome');
@@ -16,11 +23,38 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/users/create', Create::class)->name('users.create');
     Route::get('/users/{user}/edit', \App\Livewire\Users\Edit::class)->name('users.edit');
 
+
+    //dashboard-routes
+    Route::get('/dashboard', [DashboardController::class, 'admin'])->name('dashboard'); // Admin
+    Route::get('/user/dashboard', [DashboardController::class, 'user'])->name('user.dashboard');
+    Route::get('/mechanic/dashboard', [DashboardController::class, 'mechanic'])->name('mechanic.dashboard');
+
+
+    //user-dashboard
+    Route::get('/user/vehicles', [carcontroller::class, 'getMyCars'])->name('user.vehicles');
+    Route::get('/user/vehicles/create', [carcontroller::class, 'create'])->name('user.vehicles.create');
+    Route::post('/user/vehicles', [carcontroller::class, 'store'])->name('user.vehicles.store');
+    // ...agrega rutas para editar/eliminar si lo necesitas...
+
+    // Solicitar servicio
+    Route::get('/user/services/request', [serviceController::class, 'create'])->name('user.services.request');
+    Route::post('/user/services/request', [serviceController::class, 'store'])->name('user.services.store');
+
+    // Agregar problemas al solicitar servicio
+    Route::post('/user/services/{service}/problems', [problemsController::class, 'store'])->name('user.services.problems.store');
+
+
+
+
+
+
+
+     // Servicios-admin
+    Route::get('/services', ServicesIndex::class)->name('services.index');
+    Route::get('/services/create', ServicesCreate::class)->name('services.create');
+    Route::get('/services/{service}/edit', ServicesEdit::class)->name('services.edit');
 });
 
-Route::middleware(['auth', 'verified'])->group(function () {
-    Route::get('/services', ServicesIndex::class)->name('services.index');
-});
 
 
 

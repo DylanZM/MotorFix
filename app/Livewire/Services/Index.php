@@ -11,7 +11,8 @@ class Index extends Component
 
     public function render()
     {
-        $services = Service::paginate(10);
+        // Carga el usuario y el vehículo relacionados
+        $services = Service::with(['user', 'car'])->orderByDesc('request_date')->paginate(10);
         return view('livewire.services.index', compact('services'));
     }
 }

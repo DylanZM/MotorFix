@@ -11,33 +11,57 @@
                 <x-app-logo />
             </a>
 
-            <flux:navlist variant="outline">
-                <flux:navlist.group :heading="__('Platform')" class="grid">
-                    <flux:navlist.item icon="home" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate>{{ __('Dashboard') }}</flux:navlist.item>
-                    <flux:navlist.item icon="users" :href="route('users.index')" :current="request()->routeIs('users')" wire:navigate>{{ __('Users') }}</flux:navlist.item>
-                   <flux:navlist.item icon="cog-6-tooth" :href="route('services.index')" :current="request()->routeIs('services.index')" wire:navigate>
-    {{ __('Services') }}
-</flux:navlist.item>
-                    <flux:navlist.item icon="clipboard-document-check
+ <flux:navlist variant="outline">
+    <flux:navlist.group :heading="__('Platform')" class="grid">
+        {{-- Dashboard para todos, cambia la ruta según el rol --}}
+        <flux:navlist.item icon="home"
+            :href="auth()->user()->role === 'admin' ? route('dashboard') : (auth()->user()->role === 'mechanic' ? route('mechanic.dashboard') : route('user.dashboard'))"
+            :current="request()->routeIs('dashboard') || request()->routeIs('user.dashboard') || request()->routeIs('mechanic.dashboard')"
+            wire:navigate>
+            {{ __('Dashboard') }}
+        </flux:navlist.item>
 
-" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate>{{ __('Dashboard') }}</flux:navlist.item>
+        {{-- Opciones solo para admin --}}
+        @if(auth()->user()->role === 'admin')
+            <flux:navlist.item icon="users" :href="route('users.index')" :current="request()->routeIs('users')" wire:navigate>
+                {{ __('Users') }}
+            </flux:navlist.item>
+            <flux:navlist.item icon="cog-6-tooth" :href="route('services.index')" :current="request()->routeIs('services.index')" wire:navigate>
+                {{ __('Services') }}
+            </flux:navlist.item>
+            <flux:navlist.item icon="clipboard-document-check" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate>
+                {{ __('Dashboard') }}
+            </flux:navlist.item>
+            {{-- Agrega más opciones de admin aquí si lo necesitas --}}
+        @endif
 
+        {{-- Opciones solo para mecánico --}}
+        @if(auth()->user()->role === 'mechanic')
+            <flux:navlist.item icon="wrench" :href="route('mechanic.dashboard')" :current="request()->routeIs('mechanic.dashboard')" wire:navigate>
+                Mis trabajos
+            </flux:navlist.item>
+            <flux:navlist.item icon="cog-6-tooth" :href="route('services.index')" :current="request()->routeIs('services.index')" wire:navigate>
+                Servicios asignados
+            </flux:navlist.item>
+            {{-- Más opciones para mecánico si lo necesitas --}}
+        @endif
 
-                </flux:navlist.group>
-            </flux:navlist>
+        {{-- Opciones solo para usuario --}}
+        @if(auth()->user()->role === 'user')
+            <flux:navlist.item icon="truck" :href="route('user.dashboard')" :current="request()->routeIs('user.dashboard')" wire:navigate>
+                Mis vehículos
+            </flux:navlist.item>
+            <flux:navlist.item icon="cog-6-tooth" :href="route('services.index')" :current="request()->routeIs('services.index')" wire:navigate>
+                Mis solicitudes
+            </flux:navlist.item>
+            {{-- Más opciones para usuario si lo necesitas --}}
+        @endif
+    </flux:navlist.group>
+</flux:navlist>
 
             <flux:spacer />
 
-            <flux:navlist variant="outline">
-                <flux:navlist.item icon="folder-git-2" href="https://github.com/laravel/livewire-starter-kit" target="_blank">
-                {{ __('Repository') }}
-                </flux:navlist.item>
-
-                <flux:navlist.item icon="book-open-text" href="https://laravel.com/docs/starter-kits#livewire" target="_blank">
-                {{ __('Documentation') }}
-                </flux:navlist.item>
-            </flux:navlist>
-
+            
             <!-- Desktop User Menu -->
             <flux:dropdown class="hidden lg:block" position="bottom" align="start">
                 <flux:profile
