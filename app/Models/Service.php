@@ -121,4 +121,9 @@ class Service extends Model
     {
         return $this->hasOne(Diagnostics::class)->latest('diagnosis_date');
     }
+
+    public function problem()
+    {
+      return $this->hasOne(\App\Models\Problems::class, 'service_id');
+    }
 }

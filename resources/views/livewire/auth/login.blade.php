@@ -125,6 +125,7 @@ if ($user->role === 'admin') {
             autofocus
             autocomplete="email"
             placeholder="email@example.com"
+
         />
 
         <!-- Password -->

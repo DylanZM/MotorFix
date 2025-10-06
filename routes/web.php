@@ -18,6 +18,7 @@ Route::get('/', function () {
     return view('welcome');
 })->name('home');
 
+//all routes apps
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/users', Index::class)->name('users.index');
     Route::get('/users/create', Create::class)->name('users.create');
@@ -46,7 +47,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/user/services/{service}/problems', [problemsController::class, 'store'])->name('user.services.problems.store');
 
 
+    //eliminar servicio
+    Route::delete('/services/{id}', [App\Http\Controllers\serviceController::class, 'destroy'])->name('services.destroy');
 
+    //diagnosticos usuario
+    Route::get('/user/diagnostics', [App\Http\Controllers\diagnosticsController::class, 'userDiagnostics'])->name('diagnostics.user');
 
 
 
@@ -55,6 +60,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/services', ServicesIndex::class)->name('services.index');
     Route::get('/services/create', ServicesCreate::class)->name('services.create');
     Route::get('/services/{service}/edit', ServicesEdit::class)->name('services.edit');
+
+
+    //diagnostics-mechanic
+    Route::get('/diagnostics/create/{service_id}', [App\Http\Controllers\diagnosticsController::class, 'create'])->name('diagnostics.create');
+    Route::post('/diagnostics', [App\Http\Controllers\diagnosticsController::class, 'store'])->name('diagnostics.store');
+    Route::get('/diagnostics/{id}/edit', [App\Http\Controllers\diagnosticsController::class, 'edit'])->name('diagnostics.edit');
+    Route::put('/diagnostics/{id}', [App\Http\Controllers\diagnosticsController::class, 'update'])->name('diagnostics.update');
 });
 
 

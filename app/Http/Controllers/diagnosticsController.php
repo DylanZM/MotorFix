@@ -29,6 +29,16 @@ class diagnosticsController extends Controller
         ], 200);
     }
 
+
+   public function create($service_id)
+{
+    // Busca el servicio por ID
+    $service = \App\Models\Service::findOrFail($service_id);
+
+    // Retorna la vista para crear diagnóstico, pasando el servicio
+    return view('diagnostics.create', compact('service'));
+}
+
     /**
      * Crear un nuevo diagnóstico
      */
@@ -311,6 +321,20 @@ class diagnosticsController extends Controller
             'count' => $diagnostics->count()
         ], 200);
     }
+
+
+    public function userDiagnostics()
+    {
+    $diagnostics = \App\Models\Diagnostics::with(['service.car', 'service', 'mechanic'])
+        ->whereHas('service', function($q) {
+            $q->where('user_id', Auth::id());
+        })
+        ->orderBy('diagnosis_date', 'desc')
+        ->get();
+
+    return view('diagnostics.index', compact('diagnostics'));
+    }
+
 
     /**
      * Actualizar solo el estado de un diagnóstico

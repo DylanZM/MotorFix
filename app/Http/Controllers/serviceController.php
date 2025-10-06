@@ -9,6 +9,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Auth;
 
+
 /**
  * ServiceController
  * 
@@ -27,7 +28,7 @@ class ServiceController extends Controller
      * @return \Illuminate\Http\JsonResponse Services list with status statistics
      */
     public function index(){
-        $services = Service::with(['car', 'user'])->orderBy('request_date', 'desc')->get();
+        $services = Service::with(['car', 'user', 'problem'])->orderBy('request_date', 'desc')->get();
         
         return response()->json([
             'services' => $services,
@@ -62,53 +63,54 @@ class ServiceController extends Controller
      * @return \Illuminate\Http\JsonResponse Created service data or validation errors
      */
     public function store(Request $request){
-        $data = $request->json()->all() ?: $request->all();
-        $data['user_id'] = Auth::id(); // <-- Agrega esto
+    $data = $request->json()->all() ?: $request->all();
+    $data['user_id'] = Auth::id();
 
-        // Set default request date to current timestamp if not provided
-        if (!isset($data['request_date'])) {
-            $data['request_date'] = now();
-        }
-
-        // Set default status to 'Pendiente' (Pending) if not provided
-        if (!isset($data['status'])) {
-            $data['status'] = 'Pendiente';
-        }
-
-        // Validate input data
-        $validator = Validator::make($data, [
-            'car_id' => 'required|exists:cars,id',          // Must be valid vehicle ID
-            'user_id' => 'required|exists:users,id',        // Must be valid user ID
-            'request_date' => 'sometimes|date',             // Optional custom request date
-            'status' => 'sometimes|in:Pendiente,En proceso,Resuelto', // Valid status values
-        ]);
-
-        if ($validator->fails()) {
-           return response()->json([
-                'message' => 'Validation failed',
-                'status' => 400,
-                'errors' => $validator->errors()
-           ], 400);
-        }
-
-        // Verify that the vehicle belongs to the specified client
-        // This prevents creating service requests for vehicles not owned by the client
-        $car = Cars::find($data['car_id']);
-        if ($car->user_id != $data['user_id']) {
-            return response()->json([
-                'message' => 'The vehicle does not belong to the specified client.',
-                'status' => 400
-            ], 400);
-        }
-        
-        // Create the service request
-        $service = Service::create($data);
-
-        return response()->json([
-            'message' => 'Service created successfully',
-            'service' => $service->load(['car', 'user'])
-        ], 201);
+    if (!isset($data['request_date'])) {
+        $data['request_date'] = now();
     }
+    if (!isset($data['status'])) {
+        $data['status'] = 'Pendiente';
+    }
+
+    $validator = Validator::make($data, [
+        'car_id' => 'required|exists:cars,id',
+        'user_id' => 'required|exists:users,id',
+        'request_date' => 'sometimes|date',
+        'status' => 'sometimes|in:Pendiente,En proceso,Resuelto',
+        'problems' => 'required|string|min:5', // Validar el campo de problema
+    ]);
+
+    if ($validator->fails()) {
+        return response()->json([
+            'message' => 'Validation failed',
+            'status' => 400,
+            'errors' => $validator->errors()
+        ], 400);
+    }
+
+    $car = Cars::find($data['car_id']);
+    if ($car->user_id != $data['user_id']) {
+        return response()->json([
+            'message' => 'The vehicle does not belong to the specified client.',
+            'status' => 400
+        ], 400);
+    }
+    
+    // Crear el servicio
+    $service = Service::create($data);
+
+    // Guardar el problema asociado
+    \App\Models\Problems::create([
+        'service_id' => $service->id,
+        'description' => $data['problems'],
+    ]);
+
+    return response()->json([
+        'message' => 'Service created successfully',
+        'service' => $service->load(['car', 'user']),
+    ], 201);
+}
 
     /**
      * Display the specified service

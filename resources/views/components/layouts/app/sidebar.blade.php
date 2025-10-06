@@ -12,15 +12,16 @@
             </a>
 
  <flux:navlist variant="outline">
-    <flux:navlist.group :heading="__('Platform')" class="grid">
-        {{-- Dashboard para todos, cambia la ruta según el rol --}}
-        <flux:navlist.item icon="home"
-            :href="auth()->user()->role === 'admin' ? route('dashboard') : (auth()->user()->role === 'mechanic' ? route('mechanic.dashboard') : route('user.dashboard'))"
-            :current="request()->routeIs('dashboard') || request()->routeIs('user.dashboard') || request()->routeIs('mechanic.dashboard')"
-            wire:navigate>
-            {{ __('Dashboard') }}
-        </flux:navlist.item>
-
+   <flux:navlist.group :heading="__('Platform')" class="grid">
+    {{-- Dashboard para todos, cambia la ruta y el icono según el rol --}}
+    <!-- <flux:navlist.item
+        icon="home"
+        :href="auth()->user()->role === 'admin' ? route('dashboard') : (auth()->user()->role === 'mechanic' ? route('mechanic.dashboard') : route('user.dashboard'))"
+        :current="request()->routeIs('dashboard') || request()->routeIs('user.dashboard') || request()->routeIs('mechanic.dashboard')"
+        wire:navigate>
+        Inicio
+    </flux:navlist.item> -->
+    
         {{-- Opciones solo para admin --}}
         @if(auth()->user()->role === 'admin')
             <flux:navlist.item icon="users" :href="route('users.index')" :current="request()->routeIs('users')" wire:navigate>
@@ -28,9 +29,6 @@
             </flux:navlist.item>
             <flux:navlist.item icon="cog-6-tooth" :href="route('services.index')" :current="request()->routeIs('services.index')" wire:navigate>
                 {{ __('Services') }}
-            </flux:navlist.item>
-            <flux:navlist.item icon="clipboard-document-check" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate>
-                {{ __('Dashboard') }}
             </flux:navlist.item>
             {{-- Agrega más opciones de admin aquí si lo necesitas --}}
         @endif
@@ -47,7 +45,10 @@
         @endif
 
         {{-- Opciones solo para usuario --}}
-       @if(auth()->user()->role === 'user')
+    @if(auth()->user()->role === 'user')
+    <flux:navlist.item icon="clipboard-document-check" :href="route('diagnostics.user')" :current="request()->routeIs('diagnostics.user')" wire:navigate>
+        Mis diagnósticos
+    </flux:navlist.item>
     <flux:navlist.item icon="truck" :href="route('user.vehicles')" :current="request()->routeIs('user.vehicles')" wire:navigate>
         Mis vehículos
     </flux:navlist.item>
