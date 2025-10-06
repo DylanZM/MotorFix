@@ -3,16 +3,29 @@ namespace App\Livewire\Services;
 
 use Livewire\Component;
 use App\Models\Service;
-use Livewire\WithPagination;
 
 class Index extends Component
 {
-    use WithPagination;
+    public $search = '';
 
-    public function render()
-    {
-        // Carga el usuario y el vehículo relacionados
-        $services = Service::with(['user', 'car'])->orderByDesc('request_date')->paginate(10);
-        return view('livewire.services.index', compact('services'));
-    }
+ public function render()
+{
+    $services = Service::with(['car', 'user', 'problem'])
+        ->when($this->search, function ($query) {
+            $searchLower = strtolower($this->search);
+            $query->whereHas('user', function ($q) use ($searchLower) {
+                $q->whereRaw('LOWER(name) LIKE ?', ["%{$searchLower}%"]);
+            })
+            ->orWhereHas('car', function ($q) use ($searchLower) {
+                $q->whereRaw('LOWER(license_plate) LIKE ?', ["%{$searchLower}%"]);
+            });
+        })
+        ->orderBy('request_date', 'desc')
+        ->paginate(10); // <--- Cambia get() por paginate(10)
+
+    return view('livewire.services.index', [
+        'services' => $services,
+        'search' => $this->search,
+    ]);
+}
 }

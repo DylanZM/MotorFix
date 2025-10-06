@@ -39,4 +39,7 @@ class Create extends Component
         session()->flash('success', 'Solicitud creada correctamente.');
         return redirect()->route('services.index');
     }
+
+
+    
 }

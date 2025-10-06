@@ -15,7 +15,7 @@
     <!-- Header con botón de agregar -->
     <div class="flex justify-between items-center">
         <div>
-            <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Usuarios</h1>
+            <h1 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">Usuarios</h1>
             <p class="text-gray-600 dark:text-gray-400">Gestiona los usuarios del sistema</p>
         </div>
         <a href="{{ route('users.create') }}" 

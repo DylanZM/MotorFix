@@ -9,7 +9,7 @@
 
         <div class="flex justify-between items-center">
             <div>
-                <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Mis vehículos</h1>
+                <h1 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">Mis vehículos</h1>
                 <p class="text-gray-600 dark:text-gray-400">Gestiona tus vehículos registrados</p>
             </div>
             <a href="{{ route('user.vehicles.create') }}"
