@@ -25,10 +25,10 @@
         {{-- Opciones solo para admin --}}
         @if(auth()->user()->role === 'admin')
             <flux:navlist.item icon="users" :href="route('users.index')" :current="request()->routeIs('users')" wire:navigate>
-                {{ __('Users') }}
+                {{ __('Usuarios') }}
             </flux:navlist.item>
             <flux:navlist.item icon="cog-6-tooth" :href="route('services.index')" :current="request()->routeIs('services.index')" wire:navigate>
-                {{ __('Services') }}
+                {{ __('Servicios') }}
             </flux:navlist.item>
             {{-- Agrega más opciones de admin aquí si lo necesitas --}}
         @endif

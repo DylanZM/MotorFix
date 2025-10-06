@@ -23,7 +23,7 @@
             </div>
             <div class="flex gap-4 pt-6">
                 <a href="{{ url()->previous() }}" class="bg-red-500 border border-red-500 text-white rounded-lg px-4 py-2 text-sm font-medium hover:opacity-75 transition">Cancelar</a>
-                <button type="submit" class="bg-primary border border-primary text-white rounded-lg px-4 py-2 text-sm font-medium hover:opacity-75 transition">Guardar diagnóstico</button>
+                <button type="submit" class="whitespace-nowrap rounded-lg bg-primary border border-primary px-4 py-2 text-center text-sm font-medium tracking-wide text-on-primary transition hover:opacity-75 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:opacity-100 active:outline-offset-0 disabled:cursor-not-allowed disabled:opacity-75 dark:border-primary-dark dark:bg-primary-dark dark:text-on-primary-dark dark:focus-visible:outline-primary-dark flex items-center gap-2">Guardar diagnóstico</button>
             </div>
         </form>
     </div>
