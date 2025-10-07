@@ -27,7 +27,7 @@
             <flux:navlist.item icon="users" :href="route('users.index')" :current="request()->routeIs('users.*')" wire:navigate>
                 {{ __('Usuarios') }}
             </flux:navlist.item>
-            <flux:navlist.item icon="clipboard-document-check" :href="route('mechanic.diagnostics')" :current="request()->routeIs('mechanic.diagnostics')" wire:navigate>
+            <flux:navlist.item icon="clipboard-document-check" :href="route('admin.diagnostics')" :current="request()->routeIs('admin.diagnostics')" wire:navigate>
                 {{ __('Diagnósticos') }}
             </flux:navlist.item>
             <flux:navlist.item icon="cog-6-tooth" :href="route('services.index')" :current="request()->routeIs('services.*')" wire:navigate>

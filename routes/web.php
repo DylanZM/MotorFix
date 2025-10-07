@@ -31,6 +31,13 @@ Route::middleware(['auth', 'verified', 'role:admin'])->group(function () {
     Route::get('/services/create', ServicesCreate::class)->name('services.create');
     Route::get('/services/{service}/edit', ServicesEdit::class)->name('services.edit');
     Route::delete('/services/{id}', [App\Http\Controllers\serviceController::class, 'destroy'])->name('services.destroy');
+    
+    // Diagnósticos - Gestión Admin
+    Route::get('/admin/diagnostics', [App\Http\Controllers\diagnosticsController::class, 'mechanicIndex'])->name('admin.diagnostics');
+    Route::get('/diagnostics/create/{service_id}', [App\Http\Controllers\diagnosticsController::class, 'create'])->name('diagnostics.create');
+    Route::post('/diagnostics', [App\Http\Controllers\diagnosticsController::class, 'store'])->name('diagnostics.store');
+    Route::get('/diagnostics/{id}/edit', [App\Http\Controllers\diagnosticsController::class, 'edit'])->name('diagnostics.edit');
+    Route::put('/diagnostics/{id}', [App\Http\Controllers\diagnosticsController::class, 'update'])->name('diagnostics.update');
 });
 
 // RUTAS PARA USUARIOS (CLIENTES)

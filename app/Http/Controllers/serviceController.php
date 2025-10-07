@@ -82,19 +82,33 @@ class ServiceController extends Controller
     ]);
 
     if ($validator->fails()) {
-        return response()->json([
-            'message' => 'Validation failed',
-            'status' => 400,
-            'errors' => $validator->errors()
-        ], 400);
+        // Si es una solicitud web, redirigir con errores
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => 'Validation failed',
+                'status' => 400,
+                'errors' => $validator->errors()
+            ], 400);
+        } else {
+            return redirect()->back()
+                ->withErrors($validator)
+                ->withInput()
+                ->with('error', 'Por favor corrige los errores en el formulario.');
+        }
     }
 
     $car = Cars::find($data['car_id']);
     if ($car->user_id != $data['user_id']) {
-        return response()->json([
-            'message' => 'The vehicle does not belong to the specified client.',
-            'status' => 400
-        ], 400);
+        // Si es una solicitud web, redirigir con error
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => 'The vehicle does not belong to the specified client.',
+                'status' => 400
+            ], 400);
+        } else {
+            return redirect()->back()
+                ->with('error', 'El vehículo seleccionado no te pertenece.');
+        }
     }
     
     // Crear el servicio
@@ -106,10 +120,16 @@ class ServiceController extends Controller
         'description' => $data['problems'],
     ]);
 
-    return response()->json([
-        'message' => 'Service created successfully',
-        'service' => $service->load(['car', 'user']),
-    ], 201);
+    // Responder según el tipo de solicitud
+    if ($request->expectsJson()) {
+        return response()->json([
+            'message' => 'Service created successfully',
+            'service' => $service->load(['car', 'user']),
+        ], 201);
+    } else {
+        return redirect()->route('user.services.request')
+            ->with('success', 'Tu solicitud de servicio ha sido enviada correctamente. Te contactaremos pronto.');
+    }
 }
 
     /**

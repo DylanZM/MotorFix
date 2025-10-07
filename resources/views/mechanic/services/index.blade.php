@@ -34,7 +34,7 @@
                 </thead>
                 <tbody class="divide-y divide-gray-300 dark:divide-gray-600">
                     @forelse($services as $service)
-                        <tr class="hover:bg-gray-50 dark:hover:bg-gray-800">
+                        <tr class="">
                             <td class="p-4">
                                 <div>
                                     <div class="font-medium">{{ $service->user->name }}</div>
@@ -68,22 +68,22 @@
                                 <div class="flex items-center gap-2">
                                     @if($service->status === 'Pendiente')
                                         <a href="{{ route('diagnostics.create', $service->id) }}" 
-                                           class="inline-flex items-center px-3 py-1.5 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg dark:bg-blue-600 dark:hover:bg-blue-700 transition-colors">
+                                           class="whitespace-nowrap rounded-lg bg-primary border border-primary px-3 py-2 text-center text-sm font-medium tracking-wide text-on-primary transition hover:opacity-75 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:opacity-100 active:outline-offset-0 disabled:cursor-not-allowed disabled:opacity-75 dark:border-primary-dark dark:bg-primary-dark dark:text-on-primary-dark dark:focus-visible:outline-primary-dark flex items-center gap-1">
                                             <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
                                             </svg>
-                                            Crear diagnóstico
+                                            Crear 
                                         </a>
                                     @endif
                                     
                                     <!-- Botón para ver detalles del servicio -->
                                     <button onclick="showServiceDetails({{ json_encode($service) }})" 
-                                            class="inline-flex items-center px-3 py-1.5 text-xs font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg dark:bg-gray-600 dark:text-gray-300 dark:hover:bg-gray-500 transition-colors">
+                                            class="whitespace-nowrap rounded-lg bg-primary border border-primary px-3 py-2 text-center text-sm font-medium tracking-wide text-on-primary transition hover:opacity-75 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:opacity-100 active:outline-offset-0 disabled:cursor-not-allowed disabled:opacity-75 dark:border-primary-dark dark:bg-primary-dark dark:text-on-primary-dark dark:focus-visible:outline-primary-dark flex items-center gap-1">
                                         <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 616 0z"></path>
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
                                         </svg>
-                                        Ver detalles
+                                        Ver 
                                     </button>
                                 </div>
                             </td>
@@ -92,9 +92,7 @@
                         <tr>
                             <td colspan="6" class="p-8 text-center text-gray-500 dark:text-gray-400">
                                 <div class="flex flex-col items-center">
-                                    <svg class="w-12 h-12 mb-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
-                                    </svg>
+                                   
                                     <p class="text-lg font-medium">No hay servicios asignados</p>
                                     <p class="text-sm">Actualmente no tienes servicios pendientes o en proceso.</p>
                                 </div>
@@ -122,7 +120,7 @@
             </div>
             <div class="flex justify-end mt-6">
                 <button onclick="closeServiceModal()" 
-                        class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg dark:bg-gray-600 dark:text-gray-300 dark:hover:bg-gray-500">
+                        class="px-4 py-2 text-sm font-medium text-white bg-gray-600 hover:bg-gray-700 border-2 border-gray-600 hover:border-gray-700 rounded-lg shadow-md dark:bg-gray-600 dark:text-gray-300 dark:hover:bg-gray-500 transition-all duration-200">
                     Cerrar
                 </button>
             </div>
