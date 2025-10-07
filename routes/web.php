@@ -34,6 +34,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     //user-dashboard
     Route::get('/user/vehicles', \App\Livewire\Vehicles\Index::class)->name('user.vehicles');
     Route::get('/user/vehicles/create', [carcontroller::class, 'create'])->name('user.vehicles.create');
+    Route::post('/user/vehicles', [carcontroller::class, 'store'])->name('user.vehicles.store');
     Route::get('/user/vehicles/{id}/edit', [carcontroller::class, 'edit'])->name('user.vehicles.edit');
     Route::put('/user/vehicles/{id}', [carcontroller::class, 'update'])->name('user.vehicles.update');
     Route::delete('/user/vehicles/{id}', [carcontroller::class, 'destroy'])->name('user.vehicles.destroy');
