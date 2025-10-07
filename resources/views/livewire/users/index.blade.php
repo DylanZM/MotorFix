@@ -1,3 +1,4 @@
+
 <div class="space-y-6">
     <!-- Mensajes de éxito/error -->
     @if (session()->has('success'))

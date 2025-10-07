@@ -8,6 +8,26 @@ class Index extends Component
 {
     public $search = '';
 
+
+    public function deleteService($id)
+    {
+        $service = Service::find($id);
+
+        if ($service) {
+            $service->delete();
+            session()->flash('success', 'Servicio eliminado correctamente.');
+        } else {
+            session()->flash('error', 'No se pudo eliminar el servicio.');
+        }
+    }
+
+
+
+
+
+
+
+
  public function render()
 {
     $services = Service::with(['car', 'user', 'problem'])
