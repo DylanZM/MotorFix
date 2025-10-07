@@ -5,7 +5,7 @@ namespace App\Livewire\Users;
 use Livewire\Component;
 use Livewire\WithPagination;
 use App\Models\User;
-use App\Models\Cars;
+use Illuminate\Support\Facades\Auth;
 
 class Index extends Component
 {
@@ -26,20 +26,47 @@ class Index extends Component
         $this->resetPage();
     }
 
-    public function deleteCar($id)
+    public function editUser($userId)
     {
-        $car = Cars::where('user_id', auth()->id())->find($id);
-        if ($car) {
-            $car->delete();
-            session()->flash('success', 'Vehículo eliminado correctamente.');
-        } else {
-            session()->flash('error', 'No se pudo eliminar el vehículo.');
+        return redirect()->route('users.edit', $userId);
+    }
+
+    public function deleteUser($id)
+    {
+        $user = User::find($id);
+        
+        if (!$user) {
+            session()->flash('error', 'Usuario no encontrado.');
+            return;
+        }
+
+        // No permitir que un usuario se elimine a sí mismo
+        if ($user->id === Auth::id()) {
+            session()->flash('error', 'No puedes eliminarte a ti mismo.');
+            return;
+        }
+
+        try {
+            $user->delete();
+            session()->flash('success', 'Usuario eliminado correctamente.');
+        } catch (\Exception $e) {
+            session()->flash('error', 'Error al eliminar el usuario: ' . $e->getMessage());
         }
     }
 
     public function render()
     {
-        $cars = Cars::where('user_id', auth()->id())->get();
-        return view('user.vehicles.index', compact('cars'));
+        $users = User::query()
+            ->when($this->search, function ($query) {
+                $query->where('name', 'like', '%' . $this->search . '%')
+                      ->orWhere('email', 'like', '%' . $this->search . '%');
+            })
+            ->when($this->roleFilter, function ($query) {
+                $query->where('role', $this->roleFilter);
+            })
+            ->orderBy('created_at', 'desc')
+            ->paginate(10);
+
+        return view('livewire.users.index', compact('users'));
     }
 }
