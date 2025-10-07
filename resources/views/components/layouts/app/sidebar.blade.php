@@ -27,6 +27,9 @@
             <flux:navlist.item icon="users" :href="route('users.index')" :current="request()->routeIs('users.*')" wire:navigate>
                 {{ __('Usuarios') }}
             </flux:navlist.item>
+            <flux:navlist.item icon="clipboard-document-check" :href="route('mechanic.diagnostics')" :current="request()->routeIs('mechanic.diagnostics')" wire:navigate>
+                {{ __('Diagnósticos') }}
+            </flux:navlist.item>
             <flux:navlist.item icon="cog-6-tooth" :href="route('services.index')" :current="request()->routeIs('services.*')" wire:navigate>
                 {{ __('Servicios') }}
             </flux:navlist.item>
@@ -35,8 +38,8 @@
 
         {{-- Opciones solo para mecánico --}}
         @if(auth()->user()->role === 'mechanic')
-            <flux:navlist.item icon="wrench" :href="route('mechanic.dashboard')" :current="request()->routeIs('mechanic.dashboard')" wire:navigate>
-                Mis trabajos
+            <flux:navlist.item icon="clipboard-document-check" :href="route('mechanic.diagnostics')" :current="request()->routeIs('mechanic.diagnostics')" wire:navigate>
+                Mis diagnósticos
             </flux:navlist.item>
             <flux:navlist.item icon="cog-6-tooth" :href="route('services.index')" :current="request()->routeIs('services.*')" wire:navigate>
                 Servicios asignados

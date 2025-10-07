@@ -63,6 +63,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
 
     //diagnostics-mechanic
+    Route::get('/mechanic/diagnostics', [App\Http\Controllers\diagnosticsController::class, 'mechanicIndex'])->name('mechanic.diagnostics');
     Route::get('/diagnostics/create/{service_id}', [App\Http\Controllers\diagnosticsController::class, 'create'])->name('diagnostics.create');
     Route::post('/diagnostics', [App\Http\Controllers\diagnosticsController::class, 'store'])->name('diagnostics.store');
     Route::get('/diagnostics/{id}/edit', [App\Http\Controllers\diagnosticsController::class, 'edit'])->name('diagnostics.edit');

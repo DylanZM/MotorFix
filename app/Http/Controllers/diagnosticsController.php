@@ -29,6 +29,28 @@ class diagnosticsController extends Controller
         ], 200);
     }
 
+    /**
+     * Vista de diagnósticos para mecánicos
+     */
+    public function mechanicIndex()
+    {
+        // Verificar permisos
+        if (Auth::user()->role !== 'mechanic' && Auth::user()->role !== 'admin') {
+            return redirect()->route('dashboard')->with('error', 'No tienes permisos para acceder a esta sección.');
+        }
+
+        // Si es mecánico, solo mostrar sus diagnósticos. Si es admin, mostrar todos
+        $query = Diagnostics::with(['service.car', 'service.user', 'mechanic']);
+        
+        if (Auth::user()->role === 'mechanic') {
+            $query->where('mechanic_id', Auth::id());
+        }
+        
+        $diagnostics = $query->orderBy('diagnosis_date', 'desc')->get();
+        
+        return view('mechanic.diagnostics.index', compact('diagnostics'));
+    }
+
 
    public function create($service_id)
 {
@@ -44,65 +66,64 @@ class diagnosticsController extends Controller
      */
     public function store(Request $request)
     {
-        $data = $request->json()->all() ?: $request->all();
-        
-        // Si no especifica fecha, usar la actual
-        if (!isset($data['diagnosis_date'])) {
-            $data['diagnosis_date'] = now();
+        // Verificar permisos
+        if (Auth::user()->role !== 'mechanic' && Auth::user()->role !== 'admin') {
+            return redirect()->back()->with('error', 'No tienes permisos para crear diagnósticos.');
         }
 
-        // Si no especifica estado, usar 'En proceso'
-        if (!isset($data['status'])) {
-            $data['status'] = 'En proceso';
-        }
-
-        $validator = Validator::make($data, [
+        $request->validate([
             'service_id' => 'required|exists:services,id',
             'mechanic_id' => 'required|exists:users,id',
             'diagnosis' => 'required|string|min:10',
-            'estimated_cost' => 'nullable|numeric|min:0|max:999999.99',
-            'status' => 'in:En proceso,Resuelto',
-            'diagnosis_date' => 'sometimes|date'
+            'estimated_cost' => 'required|numeric|min:0|max:999999.99',
+            'status' => 'required|in:En proceso,Resuelto',
+        ], [
+            'service_id.required' => 'El servicio es obligatorio.',
+            'service_id.exists' => 'El servicio seleccionado no existe.',
+            'mechanic_id.required' => 'El mecánico es obligatorio.',
+            'mechanic_id.exists' => 'El mecánico seleccionado no existe.',
+            'diagnosis.required' => 'El diagnóstico es obligatorio.',
+            'diagnosis.min' => 'El diagnóstico debe tener al menos 10 caracteres.',
+            'estimated_cost.required' => 'El costo estimado es obligatorio.',
+            'estimated_cost.numeric' => 'El costo debe ser un número válido.',
+            'estimated_cost.min' => 'El costo no puede ser negativo.',
+            'estimated_cost.max' => 'El costo excede el límite permitido.',
+            'status.required' => 'El estado es obligatorio.',
+            'status.in' => 'El estado seleccionado no es válido.',
         ]);
 
-        if ($validator->fails()) {
-            return response()->json([
-                'message' => 'Validation failed',
-                'status' => 400,
-                'errors' => $validator->errors()
-            ], 400);
-        }
-
         // Verificar que el mecánico tenga rol correcto
-        $mechanic = User::find($data['mechanic_id']);
+        $mechanic = User::find($request->mechanic_id);
         if ($mechanic && $mechanic->role !== 'mechanic' && $mechanic->role !== 'admin') {
-            return response()->json([
-                'message' => 'The specified user is not a mechanic',
-                'status' => 400
-            ], 400);
+            return redirect()->back()->with('error', 'El usuario seleccionado no es un mecánico.');
         }
 
-        // Verificar que el servicio existe y obtener información relacionada
-        $service = Service::with(['car', 'user'])->find($data['service_id']);
+        // Verificar que el servicio existe
+        $service = Service::find($request->service_id);
         if (!$service) {
-            return response()->json([
-                'message' => 'Service not found',
-                'status' => 404
-            ], 404);
+            return redirect()->back()->with('error', 'Servicio no encontrado.');
         }
 
-        $diagnostic = Diagnostics::create($data);
-        $diagnostic->load(['service.car', 'service.user', 'mechanic']);
+        try {
+            $diagnostic = Diagnostics::create([
+                'service_id' => $request->service_id,
+                'mechanic_id' => $request->mechanic_id,
+                'diagnosis' => $request->diagnosis,
+                'estimated_cost' => $request->estimated_cost,
+                'status' => $request->status,
+                'diagnosis_date' => now(),
+            ]);
 
-        // Si el diagnóstico se marca como "Resuelto", actualizar el servicio
-        if ($data['status'] === 'Resuelto') {
-            $service->update(['status' => 'Resuelto']);
+            // Si el diagnóstico se marca como "Resuelto", actualizar el servicio
+            if ($request->status === 'Resuelto') {
+                $service->update(['status' => 'Resuelto']);
+            }
+
+            return redirect()->back()->with('success', 'Diagnóstico creado correctamente.');
+            
+        } catch (\Exception $e) {
+            return redirect()->back()->with('error', 'Error al crear el diagnóstico: ' . $e->getMessage());
         }
-
-        return response()->json([
-            'message' => 'Diagnostic created successfully',
-            'diagnostic' => $diagnostic
-        ], 201);
     }
 
     /**
@@ -125,6 +146,27 @@ class diagnosticsController extends Controller
     }
 
     /**
+     * Mostrar el formulario para editar un diagnóstico
+     */
+    public function edit($id)
+    {
+        $diagnostic = Diagnostics::with(['service.car', 'mechanic'])->find($id);
+
+        if (!$diagnostic) {
+            return redirect()->back()->with('error', 'Diagnóstico no encontrado.');
+        }
+
+        // Verificar que solo el mecánico que creó el diagnóstico o un admin pueda editarlo
+        if (Auth::user()->role !== 'admin' && 
+            Auth::user()->role !== 'mechanic' || 
+            (Auth::user()->role === 'mechanic' && Auth::id() !== $diagnostic->mechanic_id)) {
+            return redirect()->back()->with('error', 'No tienes permisos para editar este diagnóstico.');
+        }
+
+        return view('diagnostics.edit', compact('diagnostic'));
+    }
+
+    /**
      * Actualizar un diagnóstico
      */
     public function update(Request $request, $id)
@@ -132,53 +174,49 @@ class diagnosticsController extends Controller
         $diagnostic = Diagnostics::find($id);
 
         if (!$diagnostic) {
-            return response()->json([
-                'message' => 'Diagnostic not found',
-                'status' => 404
-            ], 404);
+            return redirect()->back()->with('error', 'Diagnóstico no encontrado.');
         }
 
-        $data = $request->json()->all() ?: $request->all();
+        // Verificar permisos
+        if (Auth::user()->role !== 'admin' && 
+            Auth::user()->role !== 'mechanic' || 
+            (Auth::user()->role === 'mechanic' && Auth::id() !== $diagnostic->mechanic_id)) {
+            return redirect()->back()->with('error', 'No tienes permisos para editar este diagnóstico.');
+        }
 
-        $validator = Validator::make($data, [
-            'service_id' => 'sometimes|exists:services,id',
-            'mechanic_id' => 'sometimes|exists:users,id',
-            'diagnosis' => 'sometimes|string|min:10',
-            'estimated_cost' => 'sometimes|numeric|min:0|max:999999.99',
-            'status' => 'sometimes|in:En proceso,Resuelto',
-            'diagnosis_date' => 'sometimes|date'
+        $request->validate([
+            'diagnosis' => 'required|string|min:10',
+            'estimated_cost' => 'required|numeric|min:0|max:999999.99',
+            'status' => 'required|in:En proceso,Resuelto',
+        ], [
+            'diagnosis.required' => 'El diagnóstico es obligatorio.',
+            'diagnosis.min' => 'El diagnóstico debe tener al menos 10 caracteres.',
+            'estimated_cost.required' => 'El costo estimado es obligatorio.',
+            'estimated_cost.numeric' => 'El costo debe ser un número válido.',
+            'estimated_cost.min' => 'El costo no puede ser negativo.',
+            'estimated_cost.max' => 'El costo excede el límite permitido.',
+            'status.required' => 'El estado es obligatorio.',
+            'status.in' => 'El estado seleccionado no es válido.',
         ]);
 
-        if ($validator->fails()) {
-            return response()->json([
-                'message' => 'Validation failed',
-                'status' => 400,
-                'errors' => $validator->errors()
-            ], 400);
-        }
+        try {
+            $diagnostic->update([
+                'diagnosis' => $request->diagnosis,
+                'estimated_cost' => $request->estimated_cost,
+                'status' => $request->status,
+                'updated_at' => now(),
+            ]);
 
-        // Verificar mecánico si se está actualizando
-        if (isset($data['mechanic_id'])) {
-            $mechanic = User::find($data['mechanic_id']);
-            if ($mechanic && $mechanic->role !== 'mechanic' && $mechanic->role !== 'admin') {
-                return response()->json([
-                    'message' => 'The specified user is not a mechanic',
-                    'status' => 400
-                ], 400);
+            // Si se actualiza a "Resuelto", actualizar el servicio relacionado
+            if ($request->status === 'Resuelto') {
+                $diagnostic->service->update(['status' => 'Resuelto']);
             }
+
+            return redirect()->back()->with('success', 'Diagnóstico actualizado correctamente.');
+            
+        } catch (\Exception $e) {
+            return redirect()->back()->with('error', 'Error al actualizar el diagnóstico: ' . $e->getMessage());
         }
-
-        $diagnostic->update($data);
-
-        // Si se actualiza a "Resuelto", actualizar el servicio relacionado
-        if (isset($data['status']) && $data['status'] === 'Resuelto') {
-            $diagnostic->service->update(['status' => 'Resuelto']);
-        }
-
-        return response()->json([
-            'message' => 'Diagnostic updated successfully',
-            'diagnostic' => $diagnostic->load(['service.car', 'service.user', 'mechanic'])
-        ], 200);
     }
 
     /**
