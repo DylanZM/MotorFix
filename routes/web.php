@@ -18,20 +18,26 @@ Route::get('/', function () {
     return view('welcome');
 })->name('home');
 
-//all routes apps
-Route::middleware(['auth', 'verified'])->group(function () {
+// RUTAS PARA ADMINISTRADORES
+Route::middleware(['auth', 'verified', 'role:admin'])->group(function () {
     Route::get('/users', Index::class)->name('users.index');
     Route::get('/users/create', Create::class)->name('users.create');
     Route::get('/users/{user}/edit', \App\Livewire\Users\Edit::class)->name('users.edit');
+    
+    Route::get('/dashboard',  [DashboardController::class, 'admin'])->name('dashboard');
+    
+    // Servicios - Gestión Admin
+    Route::get('/services', ServicesIndex::class)->name('services.index');
+    Route::get('/services/create', ServicesCreate::class)->name('services.create');
+    Route::get('/services/{service}/edit', ServicesEdit::class)->name('services.edit');
+    Route::delete('/services/{id}', [App\Http\Controllers\serviceController::class, 'destroy'])->name('services.destroy');
+});
 
-
-    //dashboard-routes
-    Route::get('/dashboard', [DashboardController::class, 'admin'])->name('dashboard'); // Admin
+// RUTAS PARA USUARIOS (CLIENTES)
+Route::middleware(['auth', 'verified', 'role:user'])->group(function () {
     Route::get('/user/dashboard', [DashboardController::class, 'user'])->name('user.dashboard');
-    Route::get('/mechanic/dashboard', [DashboardController::class, 'mechanic'])->name('mechanic.dashboard');
-
-
-    //user-dashboard
+    
+    // Gestión de vehículos
     Route::get('/user/vehicles', \App\Livewire\Vehicles\Index::class)->name('user.vehicles');
     Route::get('/user/vehicles/create', [carcontroller::class, 'create'])->name('user.vehicles.create');
     Route::post('/user/vehicles', [carcontroller::class, 'store'])->name('user.vehicles.store');
@@ -39,30 +45,23 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::put('/user/vehicles/{id}', [carcontroller::class, 'update'])->name('user.vehicles.update');
     Route::delete('/user/vehicles/{id}', [carcontroller::class, 'destroy'])->name('user.vehicles.destroy');
 
-    // Solicitar servicio
+    // Solicitar servicios
     Route::get('/user/services/request', [serviceController::class, 'create'])->name('user.services.request');
     Route::post('/user/services/request', [serviceController::class, 'store'])->name('user.services.store');
-
-    // Agregar problemas al solicitar servicio
     Route::post('/user/services/{service}/problems', [problemsController::class, 'store'])->name('user.services.problems.store');
 
-
-    //eliminar servicio
-    Route::delete('/services/{id}', [App\Http\Controllers\serviceController::class, 'destroy'])->name('services.destroy');
-
-    //diagnosticos usuario
+    // Ver diagnósticos
     Route::get('/user/diagnostics', [App\Http\Controllers\diagnosticsController::class, 'userDiagnostics'])->name('diagnostics.user');
+});
 
-
-
-
-     // Servicios-admin
-    Route::get('/services', ServicesIndex::class)->name('services.index');
-    Route::get('/services/create', ServicesCreate::class)->name('services.create');
-    Route::get('/services/{service}/edit', ServicesEdit::class)->name('services.edit');
-
-
-    //diagnostics-mechanic
+// RUTAS PARA MECÁNICOS
+Route::middleware(['auth', 'verified', 'role:mechanic'])->group(function () {
+    Route::get('/mechanic/dashboard', [DashboardController::class, 'mechanic'])->name('mechanic.dashboard');
+    
+    // Gestión de servicios asignados
+    Route::get('/mechanic/services', [App\Http\Controllers\serviceController::class, 'mechanicServices'])->name('mechanic.services');
+    
+    // Gestión de diagnósticos
     Route::get('/mechanic/diagnostics', [App\Http\Controllers\diagnosticsController::class, 'mechanicIndex'])->name('mechanic.diagnostics');
     Route::get('/diagnostics/create/{service_id}', [App\Http\Controllers\diagnosticsController::class, 'create'])->name('diagnostics.create');
     Route::post('/diagnostics', [App\Http\Controllers\diagnosticsController::class, 'store'])->name('diagnostics.store');

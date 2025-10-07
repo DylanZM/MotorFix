@@ -348,4 +348,22 @@ class ServiceController extends Controller
             'service' => $service->load(['car', 'user'])
         ], 200);
     }
+    
+    /**
+     * Display services assigned to the authenticated mechanic
+     * 
+     * Shows services that are pending or in progress, which need attention from mechanics
+     * 
+     * @return \Illuminate\View\View
+     */
+    public function mechanicServices()
+    {
+        // Get services that are pending or in progress for mechanics to work on
+        $services = Service::with(['car', 'user'])
+            ->whereIn('status', ['Pendiente', 'En proceso'])
+            ->orderBy('request_date', 'desc')
+            ->get();
+            
+        return view('mechanic.services.index', compact('services'));
+    }
 }

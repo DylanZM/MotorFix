@@ -38,13 +38,12 @@
 
         {{-- Opciones solo para mecánico --}}
         @if(auth()->user()->role === 'mechanic')
+            <flux:navlist.item icon="cog-6-tooth" :href="route('mechanic.services')" :current="request()->routeIs('mechanic.services')" wire:navigate>
+                Servicios asignados
+            </flux:navlist.item>
             <flux:navlist.item icon="clipboard-document-check" :href="route('mechanic.diagnostics')" :current="request()->routeIs('mechanic.diagnostics')" wire:navigate>
                 Mis diagnósticos
             </flux:navlist.item>
-            <flux:navlist.item icon="cog-6-tooth" :href="route('services.index')" :current="request()->routeIs('services.*')" wire:navigate>
-                Servicios asignados
-            </flux:navlist.item>
-            {{-- Más opciones para mecánico si lo necesitas --}}
         @endif
 
         {{-- Opciones solo para usuario --}}
