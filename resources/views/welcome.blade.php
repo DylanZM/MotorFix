@@ -10,11 +10,11 @@
         <link rel="icon" href="/favicon.svg" type="image/svg+xml">
         <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
-        <!-- Fonts -->
+        <!-- fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600" rel="stylesheet" />
 
-        <!-- Tailwind CSS -->
+        <!-- tailwind CSS -->
         <script src="https://cdn.tailwindcss.com"></script>
         <script>
             tailwind.config = {
@@ -51,7 +51,7 @@
                 <div class="flex justify-between items-center py-6">
                     <div class="flex items-center">
                         <div class="flex-shrink-0 flex items-center">
-                            <!-- Logo igual que en tu sidebar -->
+                            
                             <div class="flex-shrink-0">
                                 <img src="{{ asset('img/MotorFixlogo.png') }}" alt="MotorFix Logo" class="w-12 h-12" />
                             </div>
