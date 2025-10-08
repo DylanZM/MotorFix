@@ -7,63 +7,73 @@
         <flux:sidebar sticky stashable class="border-e border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900">
             <flux:sidebar.toggle class="lg:hidden" icon="x-mark" />
 
-            <a href="{{ route('dashboard') }}" class="me-5 flex items-center space-x-2 rtl:space-x-reverse" wire:navigate>
-                <x-app-logo />
-            </a>
+            <!-- Logo de MotorFix con texto -->
+            <div class="flex items-center justify-center p-4 mb-4 border-b border-zinc-200 dark:border-zinc-700">
+                <a href="{{ auth()->user()->role === 'admin' ? route('dashboard') : (auth()->user()->role === 'mechanic' ? route('mechanic.dashboard') : route('user.dashboard')) }}" 
+                   class="flex items-center space-x-3 rtl:space-x-reverse hover:opacity-80 transition-opacity" 
+                   wire:navigate>
+                    <div class="flex-shrink-0">
+                        <x-app-logo />
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="text-xl font-bold text-gray-900 dark:text-white">MotorFix</span>
+                        <span class="text-xs text-gray-500 dark:text-gray-400">Sistema de Gestión</span>
+                    </div>
+                </a>
+            </div>
 
- <flux:navlist variant="outline">
-   <flux:navlist.group :heading="__('Platform')" class="grid">
-    {{-- Dashboard para todos, cambia la ruta y el icono según el rol --}}
-    <!-- <flux:navlist.item
-        icon="home"
-        :href="auth()->user()->role === 'admin' ? route('dashboard') : (auth()->user()->role === 'mechanic' ? route('mechanic.dashboard') : route('user.dashboard'))"
-        :current="request()->routeIs('dashboard') || request()->routeIs('user.dashboard') || request()->routeIs('mechanic.dashboard')"
-        wire:navigate>
-        Inicio
-    </flux:navlist.item> -->
-    
-        {{-- Opciones solo para admin --}}
-        @if(auth()->user()->role === 'admin')
-            <flux:navlist.item icon="users" :href="route('users.index')" :current="request()->routeIs('users.*')" wire:navigate>
-                {{ __('Usuarios') }}
-            </flux:navlist.item>
-            <flux:navlist.item icon="clipboard-document-check" :href="route('admin.diagnostics')" :current="request()->routeIs('admin.diagnostics')" wire:navigate>
-                {{ __('Diagnósticos') }}
-            </flux:navlist.item>
-            <flux:navlist.item icon="cog-6-tooth" :href="route('services.index')" :current="request()->routeIs('services.*')" wire:navigate>
-                {{ __('Servicios') }}
-            </flux:navlist.item>
-            {{-- Agrega más opciones de admin aquí si lo necesitas --}}
-        @endif
+            <flux:navlist variant="outline">
+                <flux:navlist.group :heading="__('Platform')" class="grid">
+                    {{-- Dashboard para todos, cambia la ruta y el icono según el rol --}}
+                    <!-- <flux:navlist.item
+                        icon="home"
+                        :href="auth()->user()->role === 'admin' ? route('dashboard') : (auth()->user()->role === 'mechanic' ? route('mechanic.dashboard') : route('user.dashboard'))"
+                        :current="request()->routeIs('dashboard') || request()->routeIs('user.dashboard') || request()->routeIs('mechanic.dashboard')"
+                        wire:navigate>
+                        Inicio
+                    </flux:navlist.item> -->
+                    
+                    {{-- Opciones solo para admin --}}
+                    @if(auth()->user()->role === 'admin')
+                        <flux:navlist.item icon="users" :href="route('users.index')" :current="request()->routeIs('users.*')" wire:navigate>
+                            {{ __('Usuarios') }}
+                        </flux:navlist.item>
+                        <flux:navlist.item icon="clipboard-document-check" :href="route('admin.diagnostics')" :current="request()->routeIs('admin.diagnostics')" wire:navigate>
+                            {{ __('Diagnósticos') }}
+                        </flux:navlist.item>
+                        <flux:navlist.item icon="cog-6-tooth" :href="route('services.index')" :current="request()->routeIs('services.*')" wire:navigate>
+                            {{ __('Servicios') }}
+                        </flux:navlist.item>
+                        {{-- Agrega más opciones de admin aquí si lo necesitas --}}
+                    @endif
 
-        {{-- Opciones solo para mecánico --}}
-        @if(auth()->user()->role === 'mechanic')
-            <flux:navlist.item icon="cog-6-tooth" :href="route('mechanic.services')" :current="request()->routeIs('mechanic.services')" wire:navigate>
-                Servicios asignados
-            </flux:navlist.item>
-            <flux:navlist.item icon="clipboard-document-check" :href="route('mechanic.diagnostics')" :current="request()->routeIs('mechanic.diagnostics')" wire:navigate>
-                Mis diagnósticos
-            </flux:navlist.item>
-        @endif
+                    {{-- Opciones solo para mecánico --}}
+                    @if(auth()->user()->role === 'mechanic')
+                        <flux:navlist.item icon="cog-6-tooth" :href="route('mechanic.services')" :current="request()->routeIs('mechanic.services')" wire:navigate>
+                            Servicios asignados
+                        </flux:navlist.item>
+                        <flux:navlist.item icon="clipboard-document-check" :href="route('mechanic.diagnostics')" :current="request()->routeIs('mechanic.diagnostics')" wire:navigate>
+                            Mis diagnósticos
+                        </flux:navlist.item>
+                    @endif
 
-        {{-- Opciones solo para usuario --}}
-        @if(auth()->user()->role === 'user')
-            <flux:navlist.item icon="clipboard-document-check" :href="route('diagnostics.user')" :current="request()->routeIs('diagnostics.*')" wire:navigate>
-                Mis diagnósticos
-            </flux:navlist.item>
-            <flux:navlist.item icon="truck" :href="route('user.vehicles')" :current="request()->routeIs('user.vehicles*')" wire:navigate>
-                Mis vehículos
-            </flux:navlist.item>
-            <flux:navlist.item icon="cog-6-tooth" :href="route('user.services.request')" :current="request()->routeIs('user.services.*')" wire:navigate>
-                Solicitar servicio
-            </flux:navlist.item>
-        @endif
-    </flux:navlist.group>
-</flux:navlist>
+                    {{-- Opciones solo para usuario --}}
+                    @if(auth()->user()->role === 'user')
+                        <flux:navlist.item icon="clipboard-document-check" :href="route('diagnostics.user')" :current="request()->routeIs('diagnostics.*')" wire:navigate>
+                            Mis diagnósticos
+                        </flux:navlist.item>
+                        <flux:navlist.item icon="truck" :href="route('user.vehicles')" :current="request()->routeIs('user.vehicles*')" wire:navigate>
+                            Mis vehículos
+                        </flux:navlist.item>
+                        <flux:navlist.item icon="cog-6-tooth" :href="route('user.services.request')" :current="request()->routeIs('user.services.*')" wire:navigate>
+                            Solicitar servicio
+                        </flux:navlist.item>
+                    @endif
+                </flux:navlist.group>
+            </flux:navlist>
 
             <flux:spacer />
 
-            
             <!-- Desktop User Menu -->
             <flux:dropdown class="hidden lg:block" position="bottom" align="start">
                 <flux:profile
