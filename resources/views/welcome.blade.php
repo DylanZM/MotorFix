@@ -71,7 +71,7 @@
                                 </a>
                             @else
                                 <a href="{{ route('login') }}" 
-                                   class="text-gray-600 hover:text-primary-600 transition duration-200">
+                                   class="whitespace-nowrap rounded-lg border-2 border-white px-4 py-2 text-center text-sm font-medium tracking-wide text-white transition hover:bg-white hover:text-primary-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
                                     Iniciar Sesión
                                 </a>
 
