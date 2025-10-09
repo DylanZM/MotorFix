@@ -22,7 +22,7 @@ class Cars extends Model
         'observations'  // Observaciones opcionales
     ];
 
-    // Relación con el usuario (propietario)
+    // Relación con el usuario (propietario)hea
     public function user()
     {
         return $this->belongsTo(User::class);
