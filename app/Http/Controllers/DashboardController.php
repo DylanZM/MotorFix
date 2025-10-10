@@ -5,7 +5,7 @@ use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
-    // rutas del dashboard de los usuarios por roles
+    // rutas del dashboard de los usuarios por roles 
     public function admin()
     {
         return view('dashboard.admin');

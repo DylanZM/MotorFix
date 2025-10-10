@@ -91,14 +91,17 @@ class User extends Authenticatable
     public function isClient()
     {
         return $this->role === 'user';
+    
     }
 
+        // relacion de las tablas service y user
     public function services()
     {
         return $this->hasMany(Service::class);
     }
 
 
+    // relacion mecanico y diagnosticos
      public function diagnostics()
     {
         return $this->hasMany(Diagnostics::class, 'mechanic_id');

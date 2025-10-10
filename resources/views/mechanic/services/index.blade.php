@@ -1,3 +1,4 @@
+<!-- filepath: c:\xampp\htdocs\MotorFix\resources\views\mechanic\services\index.blade.php -->
 <x-layouts.app>
     <div class="space-y-6">
         <!-- Mensajes de éxito/error -->
@@ -29,12 +30,13 @@
                         <th class="p-4">Placa</th>
                         <th class="p-4">Fecha de solicitud</th>
                         <th class="p-4">Estado</th>
+                        <th class="p-4">Problemas</th> <!-- NUEVA COLUMNA -->
                         <th class="p-4">Acciones</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-300 dark:divide-gray-600">
                     @forelse($services as $service)
-                        <tr class="">
+                        <tr>
                             <td class="p-4">
                                 <div>
                                     <div class="font-medium">{{ $service->user->name }}</div>
@@ -65,6 +67,19 @@
                                 </span>
                             </td>
                             <td class="p-4">
+                                @if($service->problems && $service->problems->count())
+                                    <ul class="list-disc pl-4 space-y-1">
+                                        @foreach($service->problems as $problem)
+                                            <li class="text-xs text-gray-700 dark:text-gray-200">
+                                                {{ $problem->description }}
+                                            </li>
+                                        @endforeach
+                                    </ul>
+                                @else
+                                    <span class="text-gray-400 text-xs">Sin problemas reportados</span>
+                                @endif
+                            </td>
+                            <td class="p-4">
                                 <div class="flex items-center gap-2">
                                     @if($service->status === 'Pendiente')
                                         <a href="{{ route('diagnostics.create', $service->id) }}" 
@@ -75,8 +90,6 @@
                                             Crear 
                                         </a>
                                     @endif
-                                    
-                                    <!-- Botón para ver detalles del servicio -->
                                     <button onclick="showServiceDetails({{ json_encode($service) }})" 
                                             class="whitespace-nowrap rounded-lg bg-primary border border-primary px-3 py-2 text-center text-sm font-medium tracking-wide text-on-primary transition hover:opacity-75 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:opacity-100 active:outline-offset-0 disabled:cursor-not-allowed disabled:opacity-75 dark:border-primary-dark dark:bg-primary-dark dark:text-on-primary-dark dark:focus-visible:outline-primary-dark flex items-center gap-1">
                                         <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -90,9 +103,8 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="p-8 text-center text-gray-500 dark:text-gray-400">
+                            <td colspan="7" class="p-8 text-center text-gray-500 dark:text-gray-400">
                                 <div class="flex flex-col items-center">
-                                   
                                     <p class="text-lg font-medium">No hay servicios asignados</p>
                                     <p class="text-sm">Actualmente no tienes servicios pendientes o en proceso.</p>
                                 </div>
@@ -132,6 +144,20 @@
             const modal = document.getElementById('serviceModal');
             const detailsContainer = document.getElementById('serviceDetails');
             
+            let problemsHtml = '';
+            if (service.problems && service.problems.length > 0) {
+                problemsHtml = `
+                    <div>
+                        <h4 class="font-semibold text-gray-900 dark:text-white mb-2">Problemas reportados</h4>
+                        <ul class="list-disc pl-4 space-y-1">
+                            ${service.problems.map(p => `<li class="text-xs text-gray-700 dark:text-gray-200">${p.description}</li>`).join('')}
+                        </ul>
+                    </div>
+                `;
+            } else {
+                problemsHtml = `<div><h4 class="font-semibold text-gray-900 dark:text-white mb-2">Problemas reportados</h4><span class="text-gray-400 text-xs">Sin problemas reportados</span></div>`;
+            }
+
             detailsContainer.innerHTML = `
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
@@ -152,6 +178,7 @@
                     <p><span class="font-medium">Fecha de solicitud:</span> ${new Date(service.request_date).toLocaleString('es-ES')}</p>
                     <p><span class="font-medium">Estado:</span> <span class="px-2 py-1 rounded text-sm ${service.status === 'Pendiente' ? 'bg-yellow-100 text-yellow-800' : service.status === 'En proceso' ? 'bg-blue-100 text-blue-800' : 'bg-green-100 text-green-800'}">${service.status}</span></p>
                 </div>
+                ${problemsHtml}
             `;
             
             modal.classList.remove('hidden');

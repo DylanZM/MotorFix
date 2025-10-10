@@ -378,12 +378,12 @@ class ServiceController extends Controller
      */
     public function mechanicServices()
     {
-        // Get services that are pending or in progress for mechanics to work on
-        $services = Service::with(['car', 'user'])
-            ->whereIn('status', ['Pendiente', 'En proceso'])
-            ->orderBy('request_date', 'desc')
-            ->get();
-            
-        return view('mechanic.services.index', compact('services'));
+        // Cargar servicios con sus problemas relacionados
+        $services = Service::with(['car', 'user', 'problems']) // Agregar 'problems'
+        ->whereIn('status', ['Pendiente', 'En proceso'])
+        ->orderBy('request_date', 'desc')
+        ->get();
+        
+    return view('mechanic.services.index', compact('services'));
     }
 }

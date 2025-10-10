@@ -50,6 +50,8 @@ class userController extends Controller
             $data['role'] = 'user';
         }
 
+
+        
         // PERMISSION LOGIC:
         // - Anyone can create users with 'user' role (public registration)
         // - Only authenticated admins can create 'admin' or 'mechanic' users
